@@ -24,7 +24,7 @@ $(MPTW_OUTPUT)/%.json: tiddlers/%.yaml $(MPTW_OUTPUT)
 	  | sed 's/__MPTW5_BUILD_TIMESTAMP__/$(BUILD_TIMESTAMP)/' \
 	  > $@
 
-TW_VER=5.4.0
+TW_VER=5.4.1
 
 $(MPTW_OUTPUT)/tiddlywikicore-$(TW_VER).js:
 	@cd $(MPTW_OUTPUT) && \
