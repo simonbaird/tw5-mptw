@@ -17,9 +17,12 @@ BUILD_VERSION=1.$(shell git rev-list --count HEAD)-$(shell git log -n1 --format=
 BUILD_TIMESTAMP=$(shell date -u +'%Y%m%d%H%M%S%N' | head -c 17 )
 
 TW_KASHI_URL=https://kookma.github.io/TW-Kashi/
+TW_KASHI_AUTHOR=Mohammad Rahmani (@kookma)
 
-$(MPTW_OUTPUT)/kashi-palettes.json:
-	bin/extract-tw-tiddlers.py $(TW_KASHI_URL) --tag '$$:/tags/Palette' -o $@
+$(MPTW_OUTPUT)/kashi-palettes.json: bin/extract-tw-tiddlers.py Makefile | $(MPTW_OUTPUT)
+	bin/extract-tw-tiddlers.py $(TW_KASHI_URL) --tag '$$:/tags/Palette' \
+	  --field author '$(TW_KASHI_AUTHOR)' --field source '$(TW_KASHI_URL)' \
+	  --comment 'From TW-Kashi by $(TW_KASHI_AUTHOR)' --comment '$(TW_KASHI_URL)' -o $@
 
 # Convert back to json so TiddlyWiki can use it when building
 # and also apply some quick and dirty text replacement

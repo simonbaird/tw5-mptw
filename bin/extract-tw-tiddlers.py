@@ -89,6 +89,10 @@ def main():
     parser.add_argument("--title", action="append", default=[], help="Exact title to select (repeatable)")
     parser.add_argument("--prefix", action="append", default=[], help="Title prefix to select (repeatable)")
     parser.add_argument("--tag", action="append", default=[], help="Exact tag to select (repeatable)")
+    parser.add_argument("--field", nargs=2, action="append", default=[], metavar=("NAME", "VALUE"),
+                        help="Set a field on each exported tiddler (repeatable)")
+    parser.add_argument("--comment", action="append", default=[], metavar="TEXT",
+                        help="Prepend a # comment line to each exported tiddler (dictionary tiddlers only; repeatable)")
     parser.add_argument("--list", action="store_true", help="List matching titles without writing a file")
     args = parser.parse_args()
 
@@ -106,6 +110,13 @@ def main():
         if not tiddlers:
             raise ValueError("No tiddlers matched the selected filters")
         if not args.list:
+            for tiddler in tiddlers:
+                tiddler.update(args.field)
+                if args.comment:
+                    if tiddler.get("type") != "application/x-tiddler-dictionary":
+                        raise ValueError("--comment requires application/x-tiddler-dictionary tiddlers")
+                    comments = "".join(f"# {line}\n" for comment in args.comment for line in comment.splitlines())
+                    tiddler["text"] = comments + tiddler.get("text", "")
             args.output.write_text(json.dumps(tiddlers, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     except (OSError, URLError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
