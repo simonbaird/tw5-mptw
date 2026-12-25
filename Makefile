@@ -16,6 +16,11 @@ $(MPTW_OUTPUT):
 BUILD_VERSION=1.$(shell git rev-list --count HEAD)-$(shell git log -n1 --format=%h | head -c5 )
 BUILD_TIMESTAMP=$(shell date -u +'%Y%m%d%H%M%S%N' | head -c 17 )
 
+TW_KASHI_URL=https://kookma.github.io/TW-Kashi/
+
+$(MPTW_OUTPUT)/kashi-palettes.json:
+	bin/extract-tw-tiddlers.py $(TW_KASHI_URL) --tag '$$:/tags/Palette' -o $@
+
 # Convert back to json so TiddlyWiki can use it when building
 # and also apply some quick and dirty text replacement
 $(MPTW_OUTPUT)/%.json: tiddlers/%.yaml $(MPTW_OUTPUT)
@@ -39,7 +44,7 @@ core-file: $(MPTW_OUTPUT)/tiddlywikicore-$(TW_VER).js
 rendertiddler_mptw5=$$:/core/save/all
 rendertiddler_mptw5x=$$:/core/save/offline-external-js
 
-build-%: $(MPTW_OUTPUT) $(MPTW_OUTPUT)/content.json $(MPTW_OUTPUT)/config.json $(MPTW_OUTPUT)/text.json $(MPTW_OUTPUT)/%.json core-file
+build-%: $(MPTW_OUTPUT) $(MPTW_OUTPUT)/content.json $(MPTW_OUTPUT)/config.json $(MPTW_OUTPUT)/text.json $(MPTW_OUTPUT)/%.json $(MPTW_OUTPUT)/kashi-palettes.json core-file
 	@cd $(TW5_DIR) && \
 	git reset --hard --quiet && git checkout --quiet v$(TW_VER) && \
 	node tiddlywiki.js editions/empty \
@@ -47,6 +52,7 @@ build-%: $(MPTW_OUTPUT) $(MPTW_OUTPUT)/content.json $(MPTW_OUTPUT)/config.json $
 	  --load $(MPTW_OUTPUT)/config.json \
 	  --load $(MPTW_OUTPUT)/text.json \
 	  --load $(MPTW_OUTPUT)/$*.json \
+	  --load $(MPTW_OUTPUT)/kashi-palettes.json \
 	  --output $(TW5_OUTPUT) \
 	  --rendertiddler '$(rendertiddler_$*)' '$*.html' 'text/plain' && \
 	cp $(TW5_OUTPUT)/$*.html $(MPTW_OUTPUT)/$*.html && \
